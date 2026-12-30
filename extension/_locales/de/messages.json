@@ -1,12 +1,15 @@
 {
  "name": {
-  "message": "YANTS – Screenshot per Rechtsklick"
+  "message": "NASTY – Screenshot & mehr per Rechtsklick"
  },
  "description": {
-  "message": "Yet Another Nifty Tiny Screenshotter: Rechtsklick, Bereich wählen, kopieren oder speichern. Alles bleibt auf deinem Rechner."
+  "message": "Not Another Screenshot & Tab Yanker: Ergänzt das Rechtsklick-Menü um Screenshots und holt geschlossene Tabs zurück."
  },
  "menu": {
   "message": "Bildschirmfoto aufnehmen"
+ },
+ "reopen": {
+  "message": "Geschlossenen Tab wiederherstellen"
  },
  "hint": {
   "message": "Zum Auswählen auf einen Bereich klicken oder selbst einen aufziehen. Esc bricht ab."

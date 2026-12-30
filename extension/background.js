@@ -1,5 +1,10 @@
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({ id: "shot", title: chrome.i18n.getMessage("menu"), contexts: ["all"] });
+  try {
+    chrome.contextMenus.create({ id: "reopen", title: chrome.i18n.getMessage("reopen"), contexts: ["tab"] });
+  } catch {
+    // Das Tab-Menü ist erst ab Chrome 150 für Erweiterungen offen
+  }
 });
 
 async function start(tab) {
@@ -10,7 +15,11 @@ async function start(tab) {
     chrome.action.setBadgeText({ text: "X", tabId: tab.id }).catch(() => {});
   }
 }
-chrome.contextMenus.onClicked.addListener((info, tab) => start(tab));
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  // Ohne Angabe holt Chrome das zuletzt Geschlossene zurück; gibt es nichts, passiert nichts
+  if (info.menuItemId === "reopen") chrome.sessions.restore().catch(() => {});
+  else start(tab);
+});
 chrome.action.onClicked.addListener(start);
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

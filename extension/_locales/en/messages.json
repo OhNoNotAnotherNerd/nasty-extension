@@ -1,12 +1,15 @@
 {
  "name": {
-  "message": "YANTS – Right-Click Screenshot"
+  "message": "NASTY – Right-Click Screenshots & More"
  },
  "description": {
-  "message": "Yet Another Nifty Tiny Screenshotter: right-click, pick an area, copy or save it. Everything stays on your computer."
+  "message": "Not Another Screenshot & Tab Yanker: adds screenshots and reopening closed tabs to your right-click menu."
  },
  "menu": {
   "message": "Take Screenshot"
+ },
+ "reopen": {
+  "message": "Reopen Closed Tab"
  },
  "hint": {
   "message": "Click an area to select it, or drag your own. Press Esc to cancel."
