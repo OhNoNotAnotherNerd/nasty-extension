@@ -38,7 +38,7 @@ None. Pictures end up in your downloads or your clipboard. NASTY can't touch a p
 
 The dashed line around a selection is called "marching ants". The project belongs to [nerdhive](https://nerdhive.org) though, and that's where bees live. She hopes nobody notices.
 
-It used to be called YANTS because of her.
+She started out as YANTS, Yet Another Nifty Tiny Screenshotter. Then she learned to yank back closed tabs, and that's just NASTY.
 
 ---
 
@@ -78,4 +78,4 @@ Keine. Die Bilder landen in deinen Downloads oder in der Zwischenablage. Auf ein
 
 Die gestrichelte Linie um eine Auswahl heißt „marching ants“. Das Projekt gehört aber zu [nerdhive](https://nerdhive.org), und da wohnen Bienen. Sie hofft, dass es keiner merkt.
 
-Wegen ihr hieß das Ganze mal YANTS.
+Angefangen hat sie als YANTS, Yet Another Nifty Tiny Screenshotter. Dann hat sie gelernt, geschlossene Tabs zurückzuholen, und das ist einfach NASTY.
