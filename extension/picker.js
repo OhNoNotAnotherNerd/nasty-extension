@@ -295,30 +295,50 @@
   const render = async (r) => {
     const vw = view.clientWidth, vh = view.clientHeight, sx = scrollX, sy = scrollY;
     const fits = r.x >= sx - .5 && r.y >= sy - .5 && r.x + r.w <= sx + vw + .5 && r.y + r.h <= sy + vh + .5;
-    const undo = [], fixed = [];
+    const undo = [], fixed = new Map();
     const set = (n, prop, val) => {
       undo.push([n, prop, n.style.getPropertyValue(prop), n.style.getPropertyPriority(prop)]);
       n.style.setProperty(prop, val, "important");
+    };
+    // Feste Leisten nur dort zeigen, wo sie auf der Seite sitzen: obere am Anfang, untere am Ende
+    const end = r.y + r.h, pageH = bounds().h;
+    const reaches = (f) => (f.kind === "end" ? end > pageH - vh + f.top : f.kind === "start" ? r.y < f.bottom : true);
+    const pin = (first, last) => {
+      // bei jedem Teilstück neu suchen, manche Leisten kleben erst nach dem Scrollen
+      for (const n of document.querySelectorAll("body *")) {
+        const p = getComputedStyle(n).position;
+        if (p === "sticky") { set(n, "position", "relative"); set(n, "inset", "auto"); }
+        if (p !== "fixed" || fixed.has(n)) continue;
+        const b = n.getBoundingClientRect();
+        let outer = n.parentElement;
+        while (outer && !fixed.has(outer)) outer = outer.parentElement;
+        // was fast den ganzen Bildschirm füllt, ist keine Leiste, sondern Inhalt
+        const kind = b.height > vh * .6 ? "page" : b.top + b.bottom > vh ? "end" : "start";
+        fixed.set(n, outer ? fixed.get(outer) : { kind, top: b.top, bottom: b.bottom });
+        set(n, "transition", "none");
+        set(n, "visibility", "hidden");
+      }
+      for (const [n, f] of fixed) {
+        if (reaches(f) && (f.kind === "end" ? last : first)) { const [, , val, prio] = undo.find((u) => u[0] === n && u[1] === "visibility"); n.style.setProperty("visibility", val, prio); }
+        else n.style.setProperty("visibility", "hidden", "important");
+      }
     };
     let canvas, ctx, scale, truncated = false;
     host.style.display = "none";
     try {
       if (!fits) {
         set(document.documentElement, "scroll-snap-type", "none");
-        for (const n of document.querySelectorAll("body *")) {
-          const p = getComputedStyle(n).position;
-          if (p === "fixed") fixed.push(n);
-          else if (p === "sticky") { set(n, "position", "relative"); set(n, "inset", "auto"); }
-        }
       }
       let first = true;
-      for (let y = r.y; y < r.y + r.h - .5; y += vh) {
+      for (let y = r.y; y < end - .5; y += vh) {
+        const last = y + vh >= end - .5;
+        // letztes Stück so hoch, dass eine untere Leiste ganz hineinpasst
+        if (last && !first) for (const f of fixed.values()) if (f.kind === "end" && reaches(f)) y = Math.max(r.y, Math.min(y, end - vh + f.top));
         for (let x = r.x; x < r.x + r.w - .5; x += vw) {
           if (!fits) {
-            // feste Kopfzeilen sonst auf jedem Teilstück
-            if (!first) for (const n of fixed.splice(0)) set(n, "visibility", "hidden");
             scrollTo({ left: x, top: y, behavior: "instant" });
             await wait(first ? 250 : 120);
+            pin(first, last && x === r.x);
           }
           await frames();
           if (closed) return null;
