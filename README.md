@@ -2,7 +2,7 @@
 
 # NASTY
 
-Not Another Screenshot & Tab Yanker. [Download](https://github.com/OhNoNotAnotherNerd/yants-extension/releases/latest) · [Deutsch](#deutsch)
+Not Another Screenshot & Tab Yanker. [Download](https://github.com/OhNoNotAnotherNerd/nasty-extension/releases/latest) · [Deutsch](#deutsch)
 
 Firefox lets you take a screenshot by right-clicking a page and reopen a closed tab by right-clicking a tab. Chrome does neither. Most screenshot extensions open their own window first, where you get to click save again. That's a lot of effort for one picture, so here is another one.
 
@@ -20,7 +20,7 @@ Right-click any tab and choose "Reopen Closed Tab". I have too many tabs open to
 
 ## Install
 
-Download the zip from the [latest release](https://github.com/OhNoNotAnotherNerd/yants-extension/releases/latest) and unpack it into a folder you won't delete. Open `chrome://extensions`, turn on developer mode, click "Load unpacked" and pick that folder.
+Download the zip from the [latest release](https://github.com/OhNoNotAnotherNerd/nasty-extension/releases/latest) and unpack it into a folder you won't delete. Open `chrome://extensions`, turn on developer mode, click "Load unpacked" and pick that folder.
 
 If you clone the repo instead, pick the `extension` folder.
 
@@ -38,7 +38,7 @@ None. Pictures end up in your downloads or your clipboard. NASTY can't touch a p
 
 The dashed line around a selection is called "marching ants". The project belongs to nerdhive though, and that's where bees live. She hopes nobody notices.
 
-It used to be called YANTS because of her, and the repo still is.
+It used to be called YANTS because of her.
 
 ---
 
@@ -60,7 +60,7 @@ Rechtsklick auf irgendeinen Tab, „Geschlossenen Tab wiederherstellen“. Ich h
 
 ## Installieren
 
-Zip aus dem [neuesten Release](https://github.com/OhNoNotAnotherNerd/yants-extension/releases/latest) laden und in einen Ordner entpacken, den du nicht wieder löschst. Dann `chrome://extensions` öffnen, Entwicklermodus an, „Entpackte Erweiterung laden“ und den Ordner auswählen.
+Zip aus dem [neuesten Release](https://github.com/OhNoNotAnotherNerd/nasty-extension/releases/latest) laden und in einen Ordner entpacken, den du nicht wieder löschst. Dann `chrome://extensions` öffnen, Entwicklermodus an, „Entpackte Erweiterung laden“ und den Ordner auswählen.
 
 Wer das Repo klont, nimmt den Ordner `extension`.
 
@@ -78,4 +78,4 @@ Keine. Die Bilder landen in deinen Downloads oder in der Zwischenablage. Auf ein
 
 Die gestrichelte Linie um eine Auswahl heißt „marching ants“. Das Projekt gehört aber zu nerdhive, und da wohnen Bienen. Sie hofft, dass es keiner merkt.
 
-Wegen ihr hieß das Ganze mal YANTS, und das Repo heißt immer noch so.
+Wegen ihr hieß das Ganze mal YANTS.
