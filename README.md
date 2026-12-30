@@ -36,7 +36,7 @@ None. Pictures end up in your downloads or your clipboard. NASTY can't touch a p
 
 ## Why is there an ant in the honeycomb?
 
-The dashed line around a selection is called "marching ants". The project belongs to nerdhive though, and that's where bees live. She hopes nobody notices.
+The dashed line around a selection is called "marching ants". The project belongs to [nerdhive](https://nerdhive.org) though, and that's where bees live. She hopes nobody notices.
 
 It used to be called YANTS because of her.
 
@@ -76,6 +76,6 @@ Keine. Die Bilder landen in deinen Downloads oder in der Zwischenablage. Auf ein
 
 ## Warum ist da eine Ameise in der Wabe?
 
-Die gestrichelte Linie um eine Auswahl heißt „marching ants“. Das Projekt gehört aber zu nerdhive, und da wohnen Bienen. Sie hofft, dass es keiner merkt.
+Die gestrichelte Linie um eine Auswahl heißt „marching ants“. Das Projekt gehört aber zu [nerdhive](https://nerdhive.org), und da wohnen Bienen. Sie hofft, dass es keiner merkt.
 
 Wegen ihr hieß das Ganze mal YANTS.
