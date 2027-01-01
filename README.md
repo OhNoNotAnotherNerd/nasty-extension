@@ -26,7 +26,7 @@ If you clone the repo instead, pick the `extension` folder.
 
 ## What it can't do
 
-- Chrome's own pages and the Web Store, Google blocks those.
+- Scroll on Chrome's own pages and error pages. Extensions aren't allowed in there, so NASTY takes a picture and lets you select in a tab next door. You only get the part you can see.
 - Boxes with their own scrollbar. You only get the part you can see.
 - Long pages quickly. A full page is scrolled and stitched together, and Chrome only allows two captures per second.
 
@@ -66,7 +66,7 @@ Wer das Repo klont, nimmt den Ordner `extension`.
 
 ## Was es nicht kann
 
-- Chrome-eigene Seiten und den Web Store, die sperrt Google.
+- Auf Chrome-eigenen Seiten und Fehlerseiten scrollen. Da darf keine Erweiterung rein, also macht NASTY ein Foto und lässt dich im Tab daneben auswählen. Drauf ist, was man sieht.
 - Boxen mit eigenem Scrollbalken komplett aufnehmen. Drauf ist, was man sieht.
 - Zaubern. Für die ganze Seite wird gescrollt und zusammengeklebt, und Chrome erlaubt nur zwei Aufnahmen pro Sekunde. Lange Seiten dauern.
 

@@ -11,8 +11,22 @@ async function start(tab) {
   try {
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["picker.js"] });
   } catch {
-    // Chrome-eigene Seiten und der Web Store sind für Erweiterungen gesperrt
-    chrome.action.setBadgeText({ text: "X", tabId: tab.id }).catch(() => {});
+    // Auf Fehlerseiten, Chrome-eigenen Seiten und im Web Store darf nichts eingeblendet werden
+    await snapshot(tab).catch(() => chrome.action.setBadgeText({ text: "X", tabId: tab.id }).catch(() => {}));
+  }
+}
+
+// Fotografieren darf man sie aber: Bild machen und in einem eigenen Tab daneben auswählen lassen
+const snaps = new Map();
+async function snapshot(tab) {
+  if (tab.url?.startsWith(chrome.runtime.getURL(""))) return;
+  const key = crypto.randomUUID();
+  snaps.set(key, { url: await capture(tab), title: tab.title, from: tab.id });
+  try {
+    await chrome.tabs.create({ url: `shot.html#${key}`, index: tab.index + 1, openerTabId: tab.id, windowId: tab.windowId });
+  } catch (e) {
+    snaps.delete(key);
+    throw e;
   }
 }
 chrome.contextMenus.onClicked.addListener((info, tab) => {
@@ -48,6 +62,11 @@ async function capture(tab) {
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!sender.tab) return;
+  if (msg.type === "snapshot") {
+    reply(snaps.get(msg.key));
+    snaps.delete(msg.key);
+    return;
+  }
   const job =
     msg.type === "capture" ? capture(sender.tab)
     : msg.type === "download" ? chrome.downloads.download({ url: msg.url, filename: msg.filename, saveAs: false })

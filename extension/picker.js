@@ -2,6 +2,7 @@
   if (document.getElementById("__yants")) return;
 
   const t = (k) => chrome.i18n.getMessage(k);
+  const snap = globalThis.nastySnap; // nur in shot.html: fertiges Foto statt echter Seite
   const NS = "http://www.w3.org/2000/svg";
   const MIN_W = 80, MIN_H = 40;
   const MAX_SIDE = 32767, MAX_AREA = 260e6; // Grenzen von Chromes Canvas
@@ -71,13 +72,14 @@
     full: "M3.5 1.5h9v13h-9zM8 4v8M6 10l2 2 2-2M6 6l2-2 2 2",
     visible: "M1.5 3h13v10h-13zM1.5 6h13",
   };
+  const actions = new Map();
   const button = (key, parent, fn) => {
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.key = key;
     if (key === "download") b.className = "save";
     b.append(svg("0 0 16 16", [["path", { d: ICON[key] }]]), t(key));
-    b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
+    actions.set(b, fn);
     parent.append(b);
     return b;
   };
@@ -111,7 +113,6 @@
   });
   const top = el("bar top");
   const bar = el("bar");
-  for (const b of [top, bar]) b.addEventListener("pointerdown", (e) => e.stopPropagation());
 
   // Zustand; rect liegt in Seitenkoordinaten
   let mode = "hover"; // hover, draw, selected, move, resize, busy, preview
@@ -205,8 +206,8 @@
     requestAnimationFrame(autoscroll);
   };
 
-  host.addEventListener("pointerdown", (e) => {
-    if (mode === "preview") return;
+  const down = (e) => {
+    if (mode === "preview" || e.composedPath().some((n) => n === top || n === bar || actions.has(n))) return;
     e.preventDefault();
     if (e.button !== 0 || mode === "busy") return;
     const target = e.composedPath()[0];
@@ -218,8 +219,8 @@
     host.setPointerCapture(e.pointerId);
     if (mode !== "press") requestAnimationFrame(autoscroll);
     draw();
-  });
-  host.addEventListener("pointermove", (e) => {
+  };
+  const move = (e) => {
     if (mode === "preview" || mode === "busy") return;
     pointer = { x: e.clientX, y: e.clientY };
     if (mode === "press") {
@@ -233,8 +234,8 @@
       return draw();
     }
     if (mode !== "selected") update();
-  });
-  host.addEventListener("pointerup", (e) => {
+  };
+  const up = (e) => {
     if (e.button !== 0 || !grab) return;
     if (mode === "press") {
       // Klick auf den Vorschlag wählt ihn aus, Klick neben die Auswahl hebt sie auf
@@ -245,9 +246,24 @@
     }
     grab = null;
     draw();
-  });
-  for (const n of ["click", "mousedown", "mouseup", "dblclick"]) host.addEventListener(n, (e) => { if (mode !== "preview") e.preventDefault(); e.stopPropagation(); });
-  host.addEventListener("contextmenu", (e) => { e.preventDefault(); close(); });
+  };
+  // Alles ganz oben am Fenster abfangen: Seiten wie Instagram werten einen Klick auf die
+  // Auswahl sonst als Klick daneben und schließen ihr Fenster, bevor das Bild gemacht ist
+  const GUARDED = ["pointerdown", "pointermove", "pointerup", "pointercancel", "mousedown", "mousemove", "mouseup", "click", "auxclick", "dblclick", "contextmenu", "touchstart", "touchmove", "touchend", "touchcancel"];
+  const guard = (e) => {
+    const path = e.composedPath();
+    if (!path.includes(host)) return;
+    e.stopImmediatePropagation();
+    if (e.type === "pointerdown") down(e);
+    else if (e.type === "pointermove") move(e);
+    else if (e.type === "pointerup") up(e);
+    else if (e.type === "contextmenu") { e.preventDefault(); close(); }
+    else if (/^(mouse(down|up)|(dbl)?click)$/.test(e.type)) {
+      // im Vorschaubild bleibt die Maus normal, damit man scrollen kann
+      if (mode !== "preview") e.preventDefault();
+      if (e.type === "click") actions.get(path.find((n) => actions.has(n)))?.();
+    }
+  };
 
   const key = (e) => {
     const cmd = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
@@ -264,9 +280,11 @@
     e.preventDefault(); e.stopImmediatePropagation();
   };
   let closed = false;
-  const close = () => {
+  const close = (stay = 0) => {
     closed = true;
+    if (snap) setTimeout(snap.end, stay);
     host.remove();
+    for (const n of GUARDED) removeEventListener(n, guard, true);
     removeEventListener("keydown", key, true);
     removeEventListener("scroll", draw, true);
     removeEventListener("resize", draw);
@@ -286,8 +304,11 @@
     return a.value;
   };
   const shot = async () => {
+    if (snap) return createImageBitmap(snap.img);
     const url = await ask({ type: "capture" });
-    const bytes = Uint8Array.from(atob(url.slice(url.indexOf(",") + 1)), (c) => c.charCodeAt(0));
+    const b64 = url.slice(url.indexOf(",") + 1);
+    // fromBase64 ist bei großen Bildern viel schneller, gibt es aber erst ab Chrome 140
+    const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(b64) : Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     return createImageBitmap(new Blob([bytes], { type: "image/png" }));
   };
 
@@ -424,15 +445,18 @@
     if (mode === "busy") return;
     const r = rect, ready = preview;
     mode = "busy";
+    // Oberfläche sofort weg, sie soll nach der Aufnahme nicht noch einmal aufblitzen
+    root.replaceChildren();
+    host.style.pointerEvents = "none";
     try {
       const canvas = ready || (await render(r));
       if (!canvas) return;
       const text = await store(kind, canvas);
-      close();
+      close(kind === "copy" ? 900 : 0);
       toast(text);
     } catch (e) {
       console.warn("YANTS:", e);
-      close();
+      close(2600);
       toast(t(kind === "copy" && !navigator.clipboard ? "copyInsecure" : "failed"));
     }
   };
@@ -455,18 +479,19 @@
       draw();
     } catch (e) {
       console.warn("YANTS:", e);
-      close();
+      close(2600);
       toast(t("failed"));
     }
   };
 
   button("cancel", hint, close);
-  button("full", top, () => { const m = bounds(); showPreview({ x: 0, y: 0, w: m.w, h: m.h }); });
+  if (!snap) button("full", top, () => { const m = bounds(); showPreview({ x: 0, y: 0, w: m.w, h: m.h }); });
   button("visible", top, () => showPreview(screen()));
   button("cancel", bar, close);
   button("copy", bar, () => finish("copy"));
   button("download", bar, () => finish("download"));
 
+  for (const n of GUARDED) addEventListener(n, guard, true);
   addEventListener("keydown", key, true);
   addEventListener("scroll", draw, true);
   addEventListener("resize", draw);
